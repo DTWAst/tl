@@ -36,7 +36,7 @@ select{font:inherit;border:1px solid #ccc;border-radius:8px;padding:6px;backgrou
 .ax::before,.ax::after,.st::before,.st::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:var(--k);transform:translate(-50%,-50%)}
 .h .ax::before{left:0;top:50%}.h .ax::after{left:100%;top:50%}
 .v .ax::before{left:50%;top:0}.v .ax::after{left:50%;top:100%}
-.c{position:relative;display:flex}
+.c{position:relative;display:flex;gap:1.2em}
 .h .c{flex-direction:column;align-items:center;text-align:center;padding:0 .6em}
 .h .s0{grid-row:1;align-self:end}
 .h .s1{grid-row:3;align-self:start;flex-direction:column-reverse}
@@ -52,7 +52,6 @@ select{font:inherit;border:1px solid #ccc;border-radius:8px;padding:6px;backgrou
 .v .st::before{left:0;top:50%}.v .st::after{left:100%;top:50%}
 .t{font-size:1.45em;font-family:var(--fh);font-weight:var(--w2,700);line-height:1.35;margin-bottom:.25em}
 .d{color:var(--g);font-size:1.08em;line-height:1.6;white-space:pre-wrap}
-.n{color:var(--l);font-size:.88em;line-height:1.6;margin-top:.7em;white-space:pre-wrap}
 .tb{display:none;position:absolute;left:50%;top:-38px;transform:translateX(-50%);z-index:9;gap:2px;background:var(--k);border-radius:9px;padding:3px;white-space:nowrap}
 .h .s1 .tb{top:auto;bottom:-38px}
 .v .tb{top:-14px}
@@ -122,7 +121,7 @@ function render(){
  $('#rf').value=S.fs;$('#rw').value=S.w;$('#em').hidden=n>0;
  tl.style.gridTemplateColumns=v?'1fr 2px 1fr':`repeat(${n||1},${S.w}em)`;
  tl.style.gridTemplateRows=v?`repeat(${n||1},auto)`:'auto 2px auto';
- tl.innerHTML='<i class="ax"></i>'+S.ev.map((x,i)=>`<div class="c s${x.s}" data-i="${x.id}" style="${v?'grid-row:':'grid-column:'}${i+1}"><div class="tb" data-html2canvas-ignore><button data-a="mv-" title="앞으로">${a[0]}</button><button data-a="mv+" title="뒤로">${a[1]}</button><button data-a="fl" title="반대편으로">⇄</button><button data-a="dup" title="복제">⧉</button><button data-a="ins" title="뒤에 추가">＋</button><button data-a="del" title="삭제">✕</button></div><div class="tx">${F('t',x.t,'제목')}${F('d',x.d,'설명')}${F('n',x.n,'메모')}</div><i class="st"></i></div>`).join('');
+ tl.innerHTML='<i class="ax"></i>'+S.ev.map((x,i)=>`<div class="c s${x.s}" data-i="${x.id}" style="${v?'grid-row:':'grid-column:'}${i+1}"><div class="tb" data-html2canvas-ignore><button data-a="mv-" title="앞으로">${a[0]}</button><button data-a="mv+" title="뒤로">${a[1]}</button><button data-a="fl" title="반대편으로">⇄</button><button data-a="dup" title="복제">⧉</button><button data-a="ins" title="뒤에 추가">＋</button><button data-a="del" title="삭제">✕</button></div><div class="tx">${F('t',x.t,'제목')}${F('d',x.d,'설명')}</div><i class="st"></i></div>`).join('');
  if(sel){const c=tl.querySelector(`[data-i="${sel}"]`);c&&c.classList.add('sel')}
 }
 
