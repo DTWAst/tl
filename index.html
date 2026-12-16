@@ -20,7 +20,7 @@ select{font:inherit;border:1px solid #ccc;border-radius:8px;padding:6px;backgrou
 #ss{margin-left:auto;color:var(--g);font-size:12px;white-space:nowrap}
 #wrap{overflow:auto;padding:20px}
 #st{margin:0 auto;background:#fff;padding:3em 3.5em;font-size:calc(16px*var(--fs,1));font-family:var(--fb);font-synthesis:none;box-shadow:0 2px 14px #0002;width:max-content;min-width:min(100%,32em)}
-#st.v{width:min(100%,36em)}
+#st.v{max-width:100%}
 .hd{display:flex;align-items:baseline;gap:.5em;flex-wrap:wrap;margin-bottom:2.4em}
 #ti{font-size:3em;font-family:var(--fh);font-weight:var(--w1,800);letter-spacing:-.05em;line-height:1.15}
 #su{font-size:1.3em;font-family:var(--fh);font-weight:var(--w2,700);color:var(--l)}
@@ -29,7 +29,8 @@ select{font:inherit;border:1px solid #ccc;border-radius:8px;padding:6px;backgrou
 [contenteditable]:focus{background:#0000001a}
 [contenteditable]:empty::before{content:attr(data-p);color:#c8c8c8}
 #tl{display:grid;position:relative}
-.h #tl{grid-auto-flow:column;width:max-content}
+.h #tl{grid-auto-flow:column;width:max-content;margin:0 auto}
+#tl{justify-content:center}
 .ax{background:var(--k);position:relative}
 .h .ax{grid-row:2;grid-column:1/-1}
 .v .ax{grid-column:2;grid-row:1/-1}
@@ -90,7 +91,7 @@ input[type=color]{width:34px;height:30px;padding:2px;border:1px solid #ccc;borde
 <button data-a="undo" title="되돌리기 (Ctrl+Z)">↶</button>
 <button data-a="redo" title="다시 실행 (Ctrl+Y)">↷</button>
 <label>글자<input type="range" id="rf" min=".7" max="1.6" step=".05"></label>
-<label>너비<input type="range" id="rw" min="10" max="26"></label>
+<label>칸 너비<input type="range" id="rw" min="8" max="40" step=".5"></label>
 <label>제목체<select id="fh"></select></label><label>본문체<select id="fb"></select></label>
 <label>서식<select id="tg"></select></label><label>크기<input type="number" id="zs" min="6" max="200"></label><label>색<input type="color" id="zc"></label><select id="za"><option value="">정렬: 기본</option><option value="left">왼쪽</option><option value="center">가운데</option><option value="right">오른쪽</option></select><button data-a="zr" title="이 항목 서식 초기화">↺</button>
 <button data-a="bk">백업</button><button data-a="ld">불러오기</button><button data-a="rs">초기화</button>
@@ -123,6 +124,7 @@ function save(){try{localStorage.setItem(K,JSON.stringify(S));$('#ss').textConte
 function snap(){const j=JSON.stringify(S);if(H[P]!==j){H=H.slice(0,P+1);H.push(j);H.length>100&&H.shift();P=H.length-1}}
 function ch(r){save();clearTimeout(T);if(r){snap();render()}else T=setTimeout(snap,600)}
 
+function cols(){return S.dir=='v'?`minmax(0,${S.w}em) 2px minmax(0,${S.w}em)`:`repeat(${S.ev.length||1},${S.w}em)`}
 function css(){const o=S.sy;$('#ds').textContent=TY.map(([k])=>`${SEL[k]}{font-size:calc(${o[k].z}px*var(--fs,1));color:${o[k].c};${o[k].a&&k!='title'&&k!='sub'?'text-align:'+o[k].a:''}}`).join('')+`.hd{justify-content:${AL[o.title.a]||'flex-start'}}`}
 function sync(){const y=S.sy[tg];$('#tg').value=tg;$('#zs').value=y.z;$('#zc').value=y.c;$('#za').value=S.sy[tg=='sub'?'title':tg].a}
 function render(){
@@ -135,9 +137,9 @@ function render(){
  $('#fh').value=S.fh;$('#fb').value=S.fb;css();sync();
  $('#ti').textContent=S.title;$('#su').textContent=S.sub;
  $('#rf').value=S.fs;$('#rw').value=S.w;$('#em').hidden=n>0;
- tl.style.gridTemplateColumns=v?'1fr 2px 1fr':S.ev.map(x=>(x.w||S.w)+'em').join(' ')||'1fr';
+ tl.style.gridTemplateColumns=cols();
  tl.style.gridTemplateRows=v?`repeat(${n||1},auto)`:'auto 2px auto';
- tl.innerHTML='<i class="ax"></i>'+S.ev.map((x,i)=>`<div class="c s${x.s}" data-i="${x.id}" style="${v?'grid-row:':'grid-column:'}${i+1}"><div class="tb" data-html2canvas-ignore><button data-a="mv-" title="앞으로">${a[0]}</button><button data-a="mv+" title="뒤로">${a[1]}</button><button data-a="fl" title="반대편으로">⇄</button><button data-a="dup" title="복제">⧉</button><button data-a="ins" title="뒤에 추가">＋</button><button data-a="memo" title="메모 켜기/끄기">메모</button><button data-a="del" title="삭제">✕</button></div><div class="tx"${v&&x.w?` style="flex:none;width:${x.w}em"`:''}>${F('t',x.t,'제목')}${F('d',x.d,'설명')}${x.m?F('n',x.n,'메모'):''}<i class="rz" data-html2canvas-ignore title="드래그: 너비 조절 · 더블클릭: 기본값"></i></div><i class="st"></i></div>`).join('');
+ tl.innerHTML='<i class="ax"></i>'+S.ev.map((x,i)=>`<div class="c s${x.s}" data-i="${x.id}" style="${v?'grid-row:':'grid-column:'}${i+1}"><div class="tb" data-html2canvas-ignore><button data-a="mv-" title="앞으로">${a[0]}</button><button data-a="mv+" title="뒤로">${a[1]}</button><button data-a="fl" title="반대편으로">⇄</button><button data-a="dup" title="복제">⧉</button><button data-a="ins" title="뒤에 추가">＋</button><button data-a="memo" title="메모 켜기/끄기">메모</button><button data-a="del" title="삭제">✕</button></div><div class="tx">${F('t',x.t,'제목')}${F('d',x.d,'설명')}${x.m?F('n',x.n,'메모'):''}<i class="rz" data-html2canvas-ignore title="드래그: 모든 칸 너비 조절 · 더블클릭: 기본값"></i></div><i class="st"></i></div>`).join('');
  if(sel){const c=tl.querySelector(`[data-i="${sel}"]`);c&&c.classList.add('sel')}
 }
 
@@ -202,17 +204,16 @@ cv.onpointerup=()=>q=0;
 
 document.addEventListener('pointerdown',e=>{
  const z=e.target.closest&&e.target.closest('.rz');if(!z)return;
- const c=z.closest('.c'),x=S.ev[idx(c.dataset.i)],u=16*S.fs,v=S.dir=='v';
- rz={x,c,u,v,sx:e.clientX,m:0,w:x.w||(v?c.querySelector('.tx').offsetWidth/u:S.w),k:v&&!x.s?-1:1}
+ const x=S.ev[idx(z.closest('.c').dataset.i)];
+ rz={u:16*S.fs,sx:e.clientX,m:0,w:S.w,k:S.dir=='v'?(x.s?1:-1):2/(S.ev.length||1)}
 });
 document.addEventListener('pointermove',e=>{
  if(!rz)return;
- const x=rz.x;rz.m=1;x.w=Math.round(Math.max(5,Math.min(60,rz.w+rz.k*(e.clientX-rz.sx)/rz.u))*2)/2;
- if(rz.v)rz.c.querySelector('.tx').style.cssText=`flex:none;width:${x.w}em`;
- else $('#tl').style.gridTemplateColumns=S.ev.map(y=>(y.w||S.w)+'em').join(' ')
+ rz.m=1;S.w=Math.round(Math.max(8,Math.min(40,rz.w+rz.k*(e.clientX-rz.sx)/rz.u))*2)/2;$('#rw').value=S.w;
+ $('#tl').style.gridTemplateColumns=cols()
 });
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{if(rz){const m=rz.m;rz=0;m&&ch(1)}}));
-document.addEventListener('dblclick',e=>{const z=e.target.closest&&e.target.closest('.rz');if(z){S.ev[idx(z.closest('.c').dataset.i)].w=0;ch(1)}});
+document.addEventListener('dblclick',e=>{const z=e.target.closest&&e.target.closest('.rz');if(z){S.w=D.w;ch(1)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){const c=b.closest('.c');act(b.dataset.a,c&&c.dataset.i)}});
 ['pointerdown','focusin'].forEach(n=>document.addEventListener(n,e=>{
  const c=e.target.closest&&e.target.closest('.c');
